@@ -22,7 +22,7 @@ A free, open-source tool for teams and engineers to build and document CI/CD and
 ## 📦 Quick Start
 
 ```bash
-git clone https://github.com/yourusername/devops-pipeline-visualizer.git
+git clone https://github.com/bashmohandes-ahmed/DevOps-Pipeline-Visualizer.git
 cd devops-pipeline-visualizer
 npm install
 npm start

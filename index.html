@@ -9,10 +9,10 @@
   <style>
     body {
       font-family: 'Inter', Arial, sans-serif;
-      background: #f5f8fd;
+      background: #f3ead9;
       margin:0;
       min-height:100vh;
-      color: #232332;
+      color: #3d2c1e;
     }
     header {
       text-align: center;
@@ -25,11 +25,11 @@
     h1 {
       font-size: 2.2rem;
       font-weight: 900;
-      color: #009FFD;
+      color: #b3541e;
       margin: 8px 0 10px 0;
     }
     .desc {
-      color:#555;
+      color:#6b5636;
       font-size:1.12rem;
       margin-bottom: 8px;
     }
@@ -41,9 +41,9 @@
       margin: 38px 0;
     }
     .stage-block {
-      background: #fff;
+      background: #fdf6e9;
       border-radius: 14px;
-      box-shadow: 0 3px 18px #009FFD22;
+      box-shadow: 0 3px 18px rgba(179,84,30,0.18);
       padding: 18px 24px 16px 24px;
       min-width: 180px;
       max-width: 240px;
@@ -59,23 +59,23 @@
     }
     .stage-title {
       font-weight: 700;
-      color: #009FFD;
+      color: #b3541e;
       font-size: 1.1rem;
     }
     .stage-controls button {
-      background: #eaf4ff;
+      background: #f0e2c8;
       border: none;
       border-radius: 4px;
       margin: 0 2px;
       cursor: pointer;
       font-weight: bold;
-      color: #2A2A72;
+      color: #5a3d1e;
       font-size: 1em;
       padding: 0 8px;
     }
     .stage-controls button:hover {
-      background: #009FFD;
-      color: #fff;
+      background: #b3541e;
+      color: #fdf6e9;
     }
     .stage-block ul {
       padding-left: 20px;
@@ -88,20 +88,20 @@
     }
     .add-stage-btn, .export-btn {
       padding: 10px 24px;
-      background: #009FFD;
-      color: #fff;
+      background: #b3541e;
+      color: #fdf6e9;
       border: none;
       border-radius: 8px;
       font-weight: 700;
       font-size: 1rem;
       cursor: pointer;
-      box-shadow: 0 2px 12px #009FFD22;
+      box-shadow: 0 2px 12px rgba(179,84,30,0.25);
       margin: 0 8px 0 0;
       transition: background 0.2s;
     }
     .add-stage-btn:hover, .export-btn:hover {
       background: #FFA400;
-      color: #2A2A72;
+      color: #5a3d1e;
     }
     .remove-stage-btn {
       background: #ffb3b3;
@@ -118,7 +118,7 @@
     }
     .remove-stage-btn:hover {
       background: #de2d2d;
-      color: #fff;
+      color: #fdf6e9;
     }
     .add-step-form {
       margin-top: 6px;
@@ -129,13 +129,13 @@
       flex:2 1 60px;
       padding: 5px;
       border-radius: 5px;
-      border: 1px solid #bbb;
+      border: 1px solid #c9b18c;
       font-size: 1em;
     }
     .add-step-form button {
       flex:1 0 38px;
-      background: #009FFD;
-      color: #fff;
+      background: #b3541e;
+      color: #fdf6e9;
       border: none;
       border-radius: 5px;
       font-weight: bold;
@@ -149,17 +149,17 @@
     }
     .export-modal-bg {
       position: fixed; left:0; top:0; right:0; bottom:0;
-      background: rgba(40,60,120,0.22);
+      background: rgba(61,44,30,0.35);
       display: flex; align-items: center; justify-content: center;
       z-index: 1000;
     }
     .export-modal {
-      background: #fff;
+      background: #fdf6e9;
       border-radius: 14px;
       padding: 32px 24px;
       min-width: 320px;
       max-width: 480px;
-      box-shadow: 0 4px 30px #2A2A7230;
+      box-shadow: 0 4px 30px rgba(61,44,30,0.3);
       text-align: center;
     }
     .export-modal textarea {
@@ -168,7 +168,7 @@
       margin: 14px 0 14px 0;
       padding: 8px;
       border-radius: 8px;
-      border: 1.5px solid #d7e0fb;
+      border: 1.5px solid #dcc9a3;
       font-family: monospace;
       font-size: 1rem;
       color: #222;
@@ -176,23 +176,28 @@
     .export-modal .close-btn {
       padding: 7px 30px;
       margin-top: 7px;
-      background: #eaf4ff;
+      background: #f0e2c8;
       border:none;
       border-radius: 6px;
       font-weight: 600;
       cursor: pointer;
-      color: #009FFD;
+      color: #b3541e;
       transition: background 0.18s, color 0.18s;
     }
     .export-modal .close-btn:hover {
-      background: #009FFD;
-      color: #fff;
+      background: #b3541e;
+      color: #fdf6e9;
     }
     footer {
       text-align: center;
-      color: #666;
+      color: #7a6a55;
       margin: 34px 0 10px 0;
       font-size: 1rem;
+    }
+    .status { text-align: center; color: #93430f; min-height: 1.4em; font-weight: 600; }
+    :focus-visible { outline: 3px solid #b3541e; outline-offset: 2px; }
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
     }
     @media (max-width: 700px) {
       .pipeline-container {
@@ -279,7 +284,7 @@
           del.title = "Delete Step";
           del.setAttribute("aria-label", `Delete step ${step}`);
           del.style.marginLeft = "8px";
-          del.style.background = "#ffe0e0";
+          del.style.background = "#f6ddd3";
           del.style.color = "#b80000";
           del.style.border = "none";
           del.style.borderRadius = "4px";

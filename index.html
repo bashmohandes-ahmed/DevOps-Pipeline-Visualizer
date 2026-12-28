@@ -215,18 +215,23 @@
     <button class="export-btn" onclick="showExport()">Export Pipeline YAML</button>
   </div>
 
+  <p id="status" role="status" aria-live="polite" class="status"></p>
   <div id="exportModal" style="display:none"></div>
   <footer>
     MIT &copy; 2025 | <a href="https://github.com/bashmohandes-ahmed/DevOps-Pipeline-Visualizer">GitHub</a>
   </footer>
 
+  <script src="js/pipeline.js"></script>
   <script>
-    // Pipeline Data
-    let pipeline = [
-      { name: "Build", steps: ["npm install", "npm run build"] },
-      { name: "Test", steps: ["npm test"] },
-      { name: "Deploy", steps: ["docker build", "docker push"] }
-    ];
+    // Pipeline data, restored from localStorage when available.
+    const STORAGE_KEY = "devops-pipeline-visualizer-v1";
+    let pipeline = Pipeline.parseStored(
+      (() => { try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } })()
+    );
+
+    function savePipeline() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(pipeline)); } catch (e) {}
+    }
 
     function renderPipeline() {
       const container = document.getElementById("pipeline");
@@ -247,6 +252,7 @@
         if (idx > 0) {
           let up = document.createElement("button");
           up.title = "Move Up";
+          up.setAttribute("aria-label", `Move stage ${stage.name} up`);
           up.textContent = "↑";
           up.onclick = () => {moveStage(idx, idx-1)};
           controls.appendChild(up);
@@ -254,6 +260,7 @@
         if (idx < pipeline.length-1) {
           let down = document.createElement("button");
           down.title = "Move Down";
+          down.setAttribute("aria-label", `Move stage ${stage.name} down`);
           down.textContent = "↓";
           down.onclick = () => {moveStage(idx, idx+1)};
           controls.appendChild(down);
@@ -270,6 +277,7 @@
           let del = document.createElement("button");
           del.textContent = "✕";
           del.title = "Delete Step";
+          del.setAttribute("aria-label", `Delete step ${step}`);
           del.style.marginLeft = "8px";
           del.style.background = "#ffe0e0";
           del.style.color = "#b80000";
@@ -287,15 +295,18 @@
         addForm.onsubmit = function(e) {
           e.preventDefault();
           let val = this.elements["step"].value.trim();
-          if(val) {
-            pipeline[idx].steps.push(val);
-            renderPipeline();
-            this.reset();
-          }
+          const error = Pipeline.validateStep(val);
+          if (error) { announce(error); return; }
+          pipeline[idx].steps.push(val);
+          savePipeline();
+          renderPipeline();
+          this.reset();
         };
         let input = document.createElement("input");
         input.type = "text"; input.name = "step";
         input.placeholder = "Add step...";
+        input.setAttribute("aria-label", `New step for stage ${stage.name}`);
+        input.maxLength = 200;
         let btn = document.createElement("button");
         btn.type = "submit"; btn.textContent = "+";
         addForm.appendChild(input); addForm.appendChild(btn);
@@ -319,55 +330,87 @@
       });
     }
 
+    function announce(message) {
+      const status = document.getElementById("status");
+      status.textContent = message;
+    }
     function moveStage(from, to) {
       if(to<0 || to>=pipeline.length) return;
       const [el] = pipeline.splice(from, 1);
       pipeline.splice(to, 0, el);
+      savePipeline();
       renderPipeline();
+      announce(`Moved stage ${el.name} to position ${to + 1}.`);
     }
     function addStage() {
       const name = prompt("Stage name?");
-      if(name && name.trim()) {
-        pipeline.push({name: name.trim(), steps: []});
-        renderPipeline();
-      }
+      if (name === null) return;
+      const error = Pipeline.validateStageName(name, pipeline, -1);
+      if (error) { announce(error); return; }
+      pipeline.push({name: name.trim(), steps: []});
+      savePipeline();
+      renderPipeline();
+      announce(`Added stage ${name.trim()}.`);
     }
     function removeStage(idx) {
-      if(confirm("Remove stage?")) {
-        pipeline.splice(idx, 1);
+      if(confirm(`Remove stage "${pipeline[idx].name}"?`)) {
+        const [removed] = pipeline.splice(idx, 1);
+        savePipeline();
         renderPipeline();
+        announce(`Removed stage ${removed.name}.`);
       }
     }
     function removeStep(stageIdx, stepIdx) {
       pipeline[stageIdx].steps.splice(stepIdx, 1);
+      savePipeline();
       renderPipeline();
     }
 
     // Export as YAML
+    let lastFocused = null;
     function showExport() {
-      let yaml = "";
-      pipeline.forEach(stage=>{
-        yaml += `${stage.name}:\n  steps:\n`;
-        stage.steps.forEach(s=>yaml += `    - ${s}\n`);
-        yaml += "\n";
+      const modal = document.getElementById("exportModal");
+      modal.textContent = "";
+      const bg = document.createElement("div");
+      bg.className = "export-modal-bg";
+      bg.addEventListener("click", (e) => { if (e.target === bg) hideExport(); });
+      const box = document.createElement("div");
+      box.className = "export-modal";
+      box.setAttribute("role", "dialog");
+      box.setAttribute("aria-modal", "true");
+      box.setAttribute("aria-label", "Pipeline YAML export");
+      const heading = document.createElement("h2");
+      heading.textContent = "Pipeline YAML";
+      const area = document.createElement("textarea");
+      area.readOnly = true;
+      area.rows = 12;
+      area.value = Pipeline.toYaml(pipeline).trim();
+      area.setAttribute("aria-label", "Exported pipeline YAML");
+      const copy = document.createElement("button");
+      copy.className = "close-btn";
+      copy.textContent = "Copy YAML";
+      copy.addEventListener("click", async () => {
+        try { await navigator.clipboard.writeText(area.value); announce("YAML copied."); }
+        catch (e) { area.select(); announce("Copy failed — YAML selected, press Ctrl+C."); }
       });
-      // modal
-      let modal = document.getElementById("exportModal");
-      modal.innerHTML = `
-        <div class="export-modal-bg" onclick="hideExport(event)">
-          <div class="export-modal" onclick="event.stopPropagation()">
-            <h2>Pipeline YAML</h2>
-            <textarea readonly rows="12">${yaml.trim()}</textarea><br>
-            <button class="close-btn" onclick="hideExport()">Close</button>
-          </div>
-        </div>
-      `;
+      const close = document.createElement("button");
+      close.className = "close-btn";
+      close.textContent = "Close";
+      close.addEventListener("click", hideExport);
+      box.append(heading, area, document.createElement("br"), copy, close);
+      bg.appendChild(box);
+      modal.appendChild(bg);
       modal.style.display = "block";
+      lastFocused = document.activeElement;
+      close.focus();
     }
-    function hideExport(e) {
-      if(e && e.target!==e.currentTarget) return;
+    function hideExport() {
       document.getElementById("exportModal").style.display = "none";
+      if (lastFocused) lastFocused.focus();
     }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") hideExport();
+    });
 
     // Render on load
     renderPipeline();
